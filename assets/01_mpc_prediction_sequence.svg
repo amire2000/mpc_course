@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" role="img" aria-labelledby="title desc">
+  <title id="title">MPC in three steps: measure, predict, and apply one command</title>
+  <desc id="desc">Three illustrated panels show a vehicle on a 0 to 10 metre rail. MPC measures position and velocity, predicts three future moves, chooses the best valid plan, applies only the first command, and then measures again.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#182235"/>
+      <stop offset="1" stop-color="#0d1423"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d9e2ef"/>
+      <stop offset=".45" stop-color="#8395ad"/>
+      <stop offset="1" stop-color="#425169"/>
+    </linearGradient>
+    <linearGradient id="vehicle" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f6c85f"/>
+      <stop offset="1" stop-color="#b36d24"/>
+    </linearGradient>
+    <style>
+      .title{font:700 31px system-ui,sans-serif;fill:#f5f7fb}
+      .subtitle{font:500 17px system-ui,sans-serif;fill:#aebbd0}
+      .panelTitle{font:700 22px system-ui,sans-serif;fill:#f5f7fb}
+      .label{font:600 16px system-ui,sans-serif;fill:#d8e2f0}
+      .small{font:500 14px system-ui,sans-serif;fill:#aebbd0}
+      .math{font:700 18px ui-monospace,SFMono-Regular,monospace;fill:#f6c85f}
+      .muted{stroke:#566782;fill:none}
+      .accent{stroke:#f6c85f;fill:none}
+      .good{stroke:#73d6a2;fill:none}
+      .bad{stroke:#e87b86;fill:none}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#f6c85f"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#73d6a2"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="720" rx="28" fill="url(#bg)"/>
+  <text x="60" y="62" class="title">MPC: measure → predict → act</text>
+  <text x="60" y="92" class="subtitle">The controller looks ahead, but applies only the first command.</text>
+
+  <!-- panel frames -->
+  <g fill="#202d44" stroke="#33445f" stroke-width="2">
+    <rect x="45" y="125" width="420" height="500" rx="18"/>
+    <rect x="510" y="125" width="420" height="500" rx="18"/>
+    <rect x="975" y="125" width="420" height="500" rx="18"/>
+  </g>
+
+  <!-- panel 1 -->
+  <g>
+    <circle cx="82" cy="165" r="20" fill="#f6c85f"/>
+    <text x="82" y="172" text-anchor="middle" class="panelTitle" fill="#182235">1</text>
+    <text x="115" y="172" class="panelTitle">Measure the state</text>
+    <text x="75" y="212" class="small">What is true right now?</text>
+
+    <!-- rail -->
+    <path d="M90 405L390 405L410 420L110 420Z" fill="#34465f"/>
+    <path d="M90 405L390 405" stroke="#d9e2ef" stroke-width="4"/>
+    <path d="M110 420L410 420" stroke="#6e819a" stroke-width="4"/>
+    <g class="small" text-anchor="middle">
+      <text x="105" y="448">0 m</text><text x="255" y="448">5 m</text><text x="395" y="448">10 m</text>
+    </g>
+    <g stroke="#8ca0b9" stroke-width="2">
+      <path d="M105 405v14M135 405v9M165 405v9M195 405v9M225 405v9M255 405v14M285 405v9M315 405v9M345 405v9M375 405v9M395 405v14"/>
+    </g>
+    <!-- target -->
+    <path d="M395 365v40M405 365v40" stroke="#73d6a2" stroke-width="4"/>
+    <text x="365" y="350" class="small" fill="#73d6a2">target r = [10, 0]</text>
+    <!-- vehicle -->
+    <g transform="translate(145 360)">
+      <path d="M0 28L18 8H78L96 28Z" fill="url(#vehicle)" stroke="#f9dd91" stroke-width="2"/>
+      <rect x="17" y="13" width="28" height="14" rx="3" fill="#26364f"/>
+      <rect x="51" y="13" width="25" height="14" rx="3" fill="#26364f"/>
+      <circle cx="22" cy="32" r="9" fill="#101827" stroke="#8ca0b9" stroke-width="3"/>
+      <circle cx="75" cy="32" r="9" fill="#101827" stroke="#8ca0b9" stroke-width="3"/>
+    </g>
+    <!-- gauges -->
+    <rect x="85" y="485" width="340" height="78" rx="10" fill="#142033" stroke="#415574"/>
+    <text x="105" y="512" class="label">state xₖ</text>
+    <text x="105" y="542" class="math">pₖ = 0 m</text>
+    <text x="265" y="542" class="math">vₖ = 0 m/s</text>
+    <path d="M210 335L210 300" class="accent" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="220" y="306" class="small">sensor measures</text>
+    <text x="85" y="600" class="small">The state is a snapshot:</text>
+    <text x="85" y="620" class="math">xₖ = [position, velocity]ᵀ</text>
+  </g>
+
+  <!-- panel 2 -->
+  <g>
+    <circle cx="547" cy="165" r="20" fill="#f6c85f"/>
+    <text x="547" y="172" text-anchor="middle" class="panelTitle" fill="#182235">2</text>
+    <text x="580" y="172" class="panelTitle">Predict and compare</text>
+    <text x="540" y="212" class="small">Try three future commands.</text>
+
+    <!-- prediction rail -->
+    <path d="M550 405L855 405L875 420L570 420Z" fill="#34465f"/>
+    <path d="M550 405L855 405" stroke="#d9e2ef" stroke-width="4"/>
+    <path d="M570 420L875 420" stroke="#6e819a" stroke-width="4"/>
+    <g stroke="#8ca0b9" stroke-width="2">
+      <path d="M565 405v14M640 405v14M715 405v14M790 405v14M860 405v14"/>
+    </g>
+    <text x="555" y="448" class="small">now</text>
+    <text x="625" y="448" class="small">step 1</text>
+    <text x="700" y="448" class="small">step 2</text>
+    <text x="775" y="448" class="small">step 3</text>
+    <!-- candidate paths -->
+    <path d="M565 393L640 370L715 350L790 345" class="good" stroke-width="4"/>
+    <path d="M565 393L640 370L715 350L790 345" stroke="#73d6a2" stroke-width="9" opacity=".12"/>
+    <path d="M565 393L640 370L715 388L790 370" class="bad" stroke-width="3" stroke-dasharray="7 6"/>
+    <path d="M565 393L640 420L715 395L790 370" class="muted" stroke-width="3" stroke-dasharray="4 6"/>
+    <circle cx="790" cy="345" r="7" fill="#73d6a2"/>
+    <text x="800" y="347" class="small" fill="#73d6a2">best</text>
+    <!-- command cards -->
+    <rect x="540" y="470" width="350" height="105" rx="10" fill="#142033" stroke="#415574"/>
+    <text x="560" y="497" class="label">candidate plan</text>
+    <text x="560" y="526" class="math">u₀ = +2</text>
+    <text x="680" y="526" class="math">u₁ = +2</text>
+    <text x="800" y="526" class="math">u₂ = −2</text>
+    <text x="560" y="555" class="small">valid: −2 ≤ u ≤ +2</text>
+    <text x="735" y="555" class="small" fill="#73d6a2">lowest cost J ✓</text>
+    <text x="540" y="600" class="small">The model predicts each next state:</text>
+    <text x="540" y="620" class="math">xₖ₊₁ = A xₖ + B uₖ</text>
+  </g>
+
+  <!-- panel 3 -->
+  <g>
+    <circle cx="1012" cy="165" r="20" fill="#f6c85f"/>
+    <text x="1012" y="172" text-anchor="middle" class="panelTitle" fill="#182235">3</text>
+    <text x="1045" y="172" class="panelTitle">Apply one command</text>
+    <text x="1005" y="212" class="small">Use u₀ now, then measure again.</text>
+
+    <!-- rail -->
+    <path d="M1015 405L1320 405L1340 420L1035 420Z" fill="#34465f"/>
+    <path d="M1015 405L1320 405" stroke="#d9e2ef" stroke-width="4"/>
+    <path d="M1035 420L1340 420" stroke="#6e819a" stroke-width="4"/>
+    <g stroke="#8ca0b9" stroke-width="2">
+      <path d="M1030 405v14M1105 405v14M1180 405v14M1255 405v14M1325 405v14"/>
+    </g>
+    <text x="1020" y="448" class="small">0 m</text>
+    <text x="1300" y="448" class="small">10 m target</text>
+    <!-- vehicle and acceleration arrow -->
+    <g transform="translate(1085 360)">
+      <path d="M0 28L18 8H78L96 28Z" fill="url(#vehicle)" stroke="#f9dd91" stroke-width="2"/>
+      <rect x="17" y="13" width="28" height="14" rx="3" fill="#26364f"/>
+      <rect x="51" y="13" width="25" height="14" rx="3" fill="#26364f"/>
+      <circle cx="22" cy="32" r="9" fill="#101827" stroke="#8ca0b9" stroke-width="3"/>
+      <circle cx="75" cy="32" r="9" fill="#101827" stroke="#8ca0b9" stroke-width="3"/>
+    </g>
+    <path d="M1190 380L1250 380" class="accent" stroke-width="5" marker-end="url(#arrow)"/>
+    <text x="1190" y="365" class="math">u₀ = +2</text>
+    <!-- future faded -->
+    <path d="M1190 393L1265 370L1325 350" stroke="#73d6a2" stroke-width="3" stroke-dasharray="7 7" opacity=".45"/>
+    <text x="1190" y="475" class="small">future commands are not applied yet</text>
+    <!-- feedback card -->
+    <rect x="1005" y="500" width="350" height="82" rx="10" fill="#142033" stroke="#415574"/>
+    <text x="1025" y="527" class="label">after one second</text>
+    <text x="1025" y="557" class="math">xₖ₊₁ = [1 m, 2 m/s]ᵀ</text>
+    <path d="M1020 600C970 650 900 650 850 600" class="good" stroke-width="3" marker-end="url(#greenArrow)"/>
+    <text x="1035" y="620" class="small" fill="#73d6a2">measure again → re-plan</text>
+  </g>
+
+  <path d="M465 375H505" stroke="#f6c85f" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M930 375H970" stroke="#f6c85f" stroke-width="3" marker-end="url(#arrow)"/>
+</svg>
